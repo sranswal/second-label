@@ -1,0 +1,229 @@
+.bar .ask-link {
+  background: #104a41;
+  color: white;
+  white-space: nowrap;
+}
+.bar .ask-link:hover {
+  background: var(--teal);
+  color: white;
+}
+.switcher {
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+.ask fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.ask small,
+.ask .scope,
+.review p {
+  font-size: 14px;
+  color: var(--sub);
+  line-height: 1.55;
+}
+.ask .question {
+  padding: 22px 26px;
+  margin-bottom: 18px;
+}
+.ask .question:focus-within {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px #00897016;
+}
+.question textarea {
+  width: 100%;
+  resize: vertical;
+  min-height: 84px;
+  font: inherit;
+  font-size: 20px;
+  color: var(--ink);
+  background: white;
+  line-height: 1.5;
+  border: 0;
+  outline: none;
+}
+.question textarea::placeholder {
+  color: #758880;
+}
+.question small,
+.add-rules,
+.examples button,
+.criterion .heading,
+.ask .switcher a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.question .heading {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.ask .scope,
+.ask-error {
+  margin: 0 0 32px;
+}
+.ask-error,
+.review [role='alert'] {
+  color: #924324;
+}
+.ask-error a {
+  color: var(--teal);
+  font-weight: 600;
+}
+.examples {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 16px;
+}
+.examples button,
+.add-rules button {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  text-align: left;
+  padding: 18px 22px;
+  line-height: 1.5;
+  color: var(--ink);
+  justify-content: space-between;
+}
+.examples svg {
+  color: var(--teal);
+  flex-shrink: 0;
+}
+.examples button:hover,
+.add-rules button:hover {
+  border-color: var(--teal);
+  background: #eff7f3;
+}
+.ask .columns {
+  scroll-margin-top: 100px;
+  margin-top: 24px;
+}
+.ask aside {
+  align-self: start;
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.review ul {
+  padding-left: 18px;
+  margin: 18px 0;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.review li + li {
+  margin-top: 8px;
+}
+.review .btn {
+  width: 100%;
+  justify-content: center;
+  margin-top: 8px;
+}
+.ask button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.criteria hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  width: 100%;
+  margin: 4px 0;
+}
+.criterion {
+  display: grid;
+  min-width: 0;
+  gap: 14px;
+  background: #f4f8f5;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.criterion .heading {
+  justify-content: flex-start;
+  font-size: 14px;
+  font-weight: 600;
+}
+.criterion .heading button:last-child {
+  margin-left: auto;
+}
+.criterion .toggle {
+  background: #d9ede6;
+  color: #15584a;
+  border-radius: 6px;
+  padding: 6px 10px;
+}
+.criterion .toggle[aria-pressed='true'] {
+  background: #ffeadc;
+  color: #924324;
+}
+.add-rules {
+  flex-wrap: wrap;
+}
+.add-rules button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 9px 13px;
+  color: var(--teal);
+  font-size: 14px;
+}
+@media (min-width: 901px) and (min-height: 800px) {
+  .ask aside {
+    position: sticky;
+    top: 90px;
+  }
+}
+@media (max-width: 720px) {
+  .examples {
+    grid-template-columns: 1fr;
+  }
+  .ask .question,
+  .criterion {
+    padding: 15px;
+  }
+  .question textarea {
+    font-size: 17px;
+    min-height: 105px;
+  }
+  .ask .pair {
+    grid-template-columns: 1fr;
+  }
+  .question .btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .ask .switcher a {
+    padding: 9px 7px;
+    font-size: 13px;
+  }
+}
+.group-editor {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  background: #edf5f0;
+  border-radius: 12px;
+}
+.group-editor input {
+  font-family: ui-monospace, monospace;
+  text-transform: uppercase;
+}
+.group-editor button {
+  justify-self: start;
+  color: var(--teal);
+  font-size: 14px;
+}
+.ask .criteria [role='alert'] {
+  color: #924324;
+}
+.filter-index {
+  background: #104a41;
+  color: white;
+  padding: 5px 10px;
+  border-radius: 7px;
+}

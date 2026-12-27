@@ -1,0 +1,185 @@
+.card.evidence {
+  margin-top: 18px;
+  padding: 26px;
+}
+.evidence ol {
+  padding: 0;
+  list-style: none;
+  margin: 21px 0;
+}
+.evidence li {
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+.evidence li > div:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.evidence li b {
+  font-variant-numeric: tabular-nums;
+}
+.evidence li:last-child {
+  color: var(--teal);
+  font-weight: 700;
+}
+.evidence .track {
+  height: 6px;
+  margin-top: 7px;
+}
+.evidence li small,
+.explain {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+}
+.evidence small svg {
+  width: 14px;
+}
+.explain {
+  align-items: start;
+  background: #f2f6f1;
+  padding: 14px;
+  color: var(--sub);
+  border-radius: 9px;
+  gap: 10px;
+}
+.bench {
+  padding: 32px 36px;
+  border-radius: 18px;
+  background: #104b42;
+  color: white;
+}
+.bench .eyebrow,
+.bench p {
+  color: #c0ecdd;
+}
+.bench .heading {
+  margin-top: 20px;
+  gap: 24px;
+}
+.bench h2 {
+  font-size: clamp(30px, 3vw, 43px);
+  margin-bottom: 8px;
+}
+.bench p {
+  max-width: 680px;
+}
+.bench .btn {
+  background: #dcf6e8;
+  color: #124d42;
+}
+.bench .btn:hover {
+  background: white;
+  color: var(--ink);
+}
+.lab .note {
+  padding: 26px 18px;
+}
+.labintro > div {
+  display: flex;
+  gap: 18px;
+  padding-top: 22px;
+}
+.labintro > div > span {
+  color: var(--teal);
+  font-size: 13px;
+  letter-spacing: 1px;
+  padding-top: 3px;
+}
+.labintro b {
+  font-weight: 620;
+}
+.labintro > div p {
+  margin-top: 4px;
+}
+.tests .heading {
+  margin-bottom: 22px;
+}
+.tests details {
+  border-top: 1px solid var(--line);
+}
+.tests details > div {
+  padding: 0 5px 20px 86px;
+}
+.tests summary {
+  padding: 17px 0;
+  gap: 16px;
+}
+.tests summary span {
+  margin: 0;
+  display: inline-flex;
+  min-width: 70px;
+  justify-content: center;
+  gap: 5px;
+  align-items: center;
+  border-radius: 20px;
+  font-size: 13px;
+  padding: 4px 7px;
+}
+.tests summary > svg {
+  margin-left: auto;
+}
+.tests details[open] summary > svg {
+  transform: rotate(180deg);
+}
+.tests details[open] summary span svg {
+  transform: none;
+}
+.ok {
+  background: #e2f6ed;
+  color: #096651;
+}
+.fail {
+  background: #fff1eb;
+  color: #a63c13;
+}
+.spin {
+  animation: spin 1s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spin {
+    animation: none;
+  }
+}
+@media (min-width: 901px) and (max-width: 1050px) {
+  .bar nav {
+    gap: 14px;
+  }
+  .bar nav a {
+    font-size: 13px;
+  }
+  .bar .method {
+    padding: 0 9px;
+  }
+}
+@media (max-width: 720px) {
+  .bench {
+    padding: 24px;
+  }
+  .bench .heading {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .card.evidence {
+    padding: 19px;
+  }
+  .tests details > div {
+    padding-left: 0;
+  }
+  .tests summary {
+    flex-wrap: nowrap;
+    font-size: 14px;
+    gap: 8px;
+  }
+  .tests summary span {
+    min-width: 56px;
+  }
+}

@@ -1,0 +1,20 @@
+name: Build Second Label
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose config --quiet
+      - run: docker build -t second-label:check .
+      - run: docker run --rm second-label:check --help
+      - run: |
+          docker run --rm --entrypoint python second-label:check -c "
+          import os, pathlib, duckdb
+          assert os.getuid() != 0 and os.access('/state', os.W_OK)
+          assert pathlib.Path('frontend/dist/index.html').is_file()
+          assert not list(pathlib.Path('/app').rglob('*.csv'))
+          assert duckdb.connect().execute('select 1').fetchone() == (1,)
+          "
