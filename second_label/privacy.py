@@ -1,5 +1,9 @@
-"""Serialize aggregate releases in one local server process, including dashboard totals."""
+"""Serialize local aggregate releases across restarts and processes sharing state."""
 
+import hashlib
+import sqlite3
+from contextlib import closing
+from pathlib import Path
 from threading import RLock
 
 import duckdb
@@ -9,15 +13,24 @@ class Releases:
     def __init__(self, path):
         self.lock = RLock()
         self.history = set()
+        self.store = Path(path).with_name("releases.sqlite3")
+        self.cursor = 0
         self.drugs = []
         with duckdb.connect(str(path), read_only=True) as db:
             self.index = {
                 pid: i
                 for i, (pid,) in enumerate(
-                    db.execute("select pid from patients").fetchall()
+                    db.execute("select pid from patients order by pid").fetchall()
                 )
             }
             self.population = (1 << len(self.index)) - 1
+            # Row order and date shifting can change between imports. A bit must
+            # always refer to the same pseudonym in every stored release.
+            self.scope = hashlib.sha256("\n".join(self.index).encode()).digest()
+            with closing(sqlite3.connect(self.store)) as state:
+                state.execute("""CREATE TABLE IF NOT EXISTS releases (
+                    seq INTEGER PRIMARY KEY, scope BLOB NOT NULL, members BLOB NOT NULL,
+                    UNIQUE(scope,members))""")
             self.publish(self.population)
             groups = db.execute("""select ingredient,list(distinct pid) ids from medications
                 join ingredients using(label) group by ingredient
@@ -37,17 +50,28 @@ class Releases:
         n = bits.bit_count()
         if n < 10:
             return None
-        with self.lock:
+        with self.lock, closing(sqlite3.connect(self.store, timeout=10)) as db, db:
+            if bits in self.history:
+                return n
+            db.execute("BEGIN IMMEDIATE")
+            for seq, raw in db.execute(
+                "SELECT seq,members FROM releases WHERE scope=? AND seq>? ORDER BY seq",
+                (self.scope, self.cursor),
+            ):
+                self.history.add(int.from_bytes(raw, "little"))
+                self.cursor = seq
             if bits in self.history:
                 return n
             # A subset or superset differing by 1–9 members exposes a small cell.
             for previous in self.history:
-                if (previous ^ bits).bit_count() < 10 and previous & bits in (
-                    previous,
-                    bits,
-                ):
+                difference = (previous ^ bits).bit_count()
+                if difference < 10 or 0 < len(self.index) - difference < 10:
                     return None
             if len(self.history) >= 4096:
                 return None
-            self.history.add(bits)
+            # Read this record back after commit on the next transaction.
+            db.execute(
+                "INSERT INTO releases(scope,members) VALUES(?,?)",
+                (self.scope, bits.to_bytes((len(self.index) + 7) // 8, "little")),
+            )
             return n

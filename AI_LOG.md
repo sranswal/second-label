@@ -23,6 +23,8 @@ Checks cover the reference study on shifted data, AND, OR, exclusions, invalid t
 
 ## How the result was checked
 
+Codex separated the public explorer from the local query engine. The earlier in-memory history reset on restart. The local engine now persists releases in SQLite. The public exporter checks joint group sizes before publishing any aggregate. Tests cover overlapping and complementary groups, restart behavior, browser requests and rejection of unrecognized input files.
+
 Two exploratory calculations using Pandas and streaming CSV rows agreed on 66. The final DuckDB query derived the same count. The full test compares the qualifying pseudonyms before and after shifting, rather than comparing only totals. A smaller derived fixture exercises age, refills, same-day measurements, exact thresholds, invalid values and failed rebuilds.
 
 The browser regression runs the actual Privacy Lab, checks all visible results, tests count suppression and narrows the medication review to the oxycodone combination. The fresh native installation passed. Docker configuration and Linux wheel availability were checked separately. No Docker runtime was available for a local image build.

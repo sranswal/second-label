@@ -1,9 +1,12 @@
 /data/
+/publish/
 identity.key
 import-report.json
 node_modules/
 frontend/dist/
 *.duckdb*
+*.sqlite*
+frontend/public-site/dist/
 *.csv
 *.zip
 .env

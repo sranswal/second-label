@@ -38,10 +38,9 @@ export function Guide({ d }: { d: Dashboard }) {
           {d.shifted
             ? 'Dates use a consistent offset per patient, preserving event order.'
             : 'This import retains original calendar dates.'}{' '}
-          The local service also checks previously released cohorts. It hides nested groups whose
-          difference would reveal fewer than ten people. This history resets when the server
-          restarts. More complex comparisons may still reveal information. Use only synthetic
-          records.
+          The local service keeps a private history of released groups across restarts for the same
+          patient population. It checks small differences and near-complements. More complex
+          comparisons may still reveal information. Use only synthetic records on a trusted device.
         </p>
         <a href="#privacy" className="textlink">
           Run the privacy checks <ArrowRight />

@@ -11,6 +11,7 @@
 
 <p align="center">
   <a href="#run-locally">Quick start</a> &nbsp;·&nbsp;
+  <a href="#public-explorer">Public explorer</a> &nbsp;·&nbsp;
   <a href="#ask-second-label">Ask Second Label</a> &nbsp;·&nbsp;
   <a href="#privacy-model">Privacy</a> &nbsp;·&nbsp;
   <a href="#api-and-tests">API &amp; tests</a> &nbsp;·&nbsp;
@@ -78,6 +79,24 @@ With Docker Engine and Compose v2 installed, run `docker compose up --build`. Th
 
 For a custom folder, set `SECOND_LABEL_DATA` to an absolute directory path and optionally set `SECOND_LABEL_PORT` before starting Compose. Use forward slashes in Windows paths. Avoid running the native and container services on the same port. The included CI workflow checks the container build and CLI without patient data.
 
+## Public explorer
+
+The public build works on a static host. Visitors can ask simple questions about diabetes, metformin, hypertension, the recorded BMI finding and the metformin follow-up study. They can combine these criteria with AND, OR and exclusions. Try “How many patients have diabetes without metformin?” The browser computes the result locally. Privacy Lab shows checks completed during the build. The full question parser, custom thresholds, timelines and database stay on the local machine.
+
+After installing the native dependencies, run these commands from the repository root with the virtual environment active.
+
+```sh
+npm run build:public --prefix frontend
+python -m second_label.public_site --data-dir data/coherent-clinical-data-csv
+cd frontend
+node check-public.mjs
+cd ..
+```
+
+The Chrome check verifies the file list, network requests, selected counts and suppression. The exporter requires the original four files byte for byte. It uses a temporary shifted import, checks all intersections and reruns Privacy Lab. It refuses an existing output folder. For a fresh build use `--name public-site-v2` and pass `../publish/public-site-v2` to the browser check.
+
+**Upload only `publish/public-site/`** to [Cloudflare Pages Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/). This folder includes the site, its local fonts, [response headers](https://developers.cloudflare.com/pages/configuration/headers/) and an aggregate JSON file. It needs no Git connection, server function, data credentials or API endpoint. Keep the repository root, `data/`, the state directory and the local service private. After publishing, run the same question and check the site's response headers.
+
 ## Explore the workspace
 
 1. Open **Research studio**. Inspect the featured study, cumulative counts and withheld step. Save the released criteria and results as JSON.
@@ -132,9 +151,11 @@ Match diagnosis SNOMED 44054006 regardless of diagnosis date. Group metformin pr
 
 Direct identifiers stay out of the research store. A local secret generates HMAC-SHA256 pseudonyms. With `--shift-dates`, all retained dates for one person move together by 1–365 days in either direction. Compute age before shifting. Keep the database, private reports, audit ledger and key out of version control and restrict filesystem access.
 
-The API returns aggregate counts only. Counts of zero through nine return the same suppression response. A shared process-local ledger compares cohort memberships across public counts, study steps and medication views. It withholds nested sets differing by 1–9 people. A hidden step is also omitted numerically from downloads. Repeating an identical group is allowed. At 4,096 distinct releases the ledger stops admitting new sets.
+**Local workspace.** The API withholds counts of zero through nine. A private SQLite ledger serializes count releases across workers and restarts sharing the same state folder, identity key and population. It checks the symmetric difference of groups and their complements, blocking differences of one through nine members. Identical groups can be repeated. At 4,096 distinct releases the ledger stops admitting new sets. Keep `releases.sqlite3` and its sidecars private alongside the database. The history starts with the first use of this version. Changing the population or key creates a separate history.
 
-**Limits.** This single-process prototype is for trusted local synthetic-data research. Restarting clears history. Pairwise checks cannot prevent all multi-query inference. A broader deployment would need authenticated access, persistent dataset-wide history, review of intersections and complements, rate limits and a disclosure budget. Do not expose the API publicly or use real patient data.
+**Public explorer.** Each person belongs to exactly one group defined by the five yes/no criteria. A build fails if a nonempty group contains fewer than ten people. Every supported answer combines whole groups, including when visitors apply exclusions. The counts, labels and check descriptions are public and downloadable. Empty combinations can be inferred. Compare new releases with prior publications before changing the data or criteria.
+
+**Limits.** Local pairwise screening cannot prevent every multi-query inference. The public partition protects the supported combinations within a single release. Neither approach provides differential privacy or protects against all outside information. Keep the full API on a trusted machine, with loopback binding and restricted filesystem access. Browser origin checks are an additional precaution. Use only the synthetic dataset.
 
 ## API and tests
 

@@ -153,6 +153,7 @@ def app_for(path):
     from pathlib import Path
 
     from fastapi.staticfiles import StaticFiles
+    from starlette.middleware.trustedhost import TrustedHostMiddleware
 
     from .advanced import register_advanced
     from .analysis import register_analysis
@@ -162,6 +163,28 @@ def app_for(path):
 
     ledger = Releases(path)
     app = FastAPI(title="Second Label", docs_url=None, redoc_url=None, openapi_url=None)
+    app.add_middleware(
+        TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"]
+    )
+
+    @app.middleware("http")
+    async def local_only(request, call_next):
+        # The network-facing explorer is static. Keep browser requests to the
+        # private service same-origin, including calls to the optional model.
+        origin = request.headers.get("origin")
+        if (
+            request.url.path != "/"
+            and request.headers.get("sec-fetch-site") == "cross-site"
+        ) or (origin and origin != str(request.base_url).rstrip("/")):
+            return JSONResponse({"error": "Local requests only"}, status_code=403)
+        response = await call_next(request)
+        response.headers["Cache-Control"] = "no-store"
+        response.headers["Referrer-Policy"] = "no-referrer"
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+        )
+        return response
 
     @app.exception_handler(RequestValidationError)
     async def invalid(request, exc):

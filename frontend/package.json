@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "build:public": "tsc --noEmit && vite build public-site",
     "build": "tsc --noEmit && vite build",
     "dev": "vite"
   },

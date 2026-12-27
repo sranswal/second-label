@@ -59,6 +59,24 @@ class AskTests(unittest.TestCase):
         self.client.assert_not_called()
 
     def test_guards(self):
+        self.assertEqual(
+            self.api.get(
+                "/api/dashboard", headers={"Host": "external.example"}
+            ).status_code,
+            400,
+        )
+        self.assertEqual(
+            self.api.post(
+                "/api/ask",
+                headers={"Origin": "https://external.example"},
+                json={"question": "diabetes"},
+            ).status_code,
+            403,
+        )
+        self.assertEqual(
+            self.api.get("/api/dashboard").headers["cache-control"], "no-store"
+        )
+
         def run(p):
             return self.api.post("/api/advanced", json=p)
 
