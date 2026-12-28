@@ -498,7 +498,9 @@ export function Ask({ d, manual }: { d: Dashboard; manual: boolean }) {
         setPlan(reply.plan);
       } else setError(reply.detail || 'Try a simpler count question.');
     } catch {
-      setError('Could not interpret this question. Check the local service or open the builder.');
+      setError(
+        'Could not interpret this question. Check the research service or open the builder.',
+      );
     } finally {
       setBusy(false);
     }
@@ -574,7 +576,7 @@ export function Ask({ d, manual }: { d: Dashboard; manual: boolean }) {
             <div className="heading">
               <small>
                 <LockKeyhole />
-                Offline by default · No API key needed
+                Built-in parser · No API key needed
               </small>
               <button className="btn" disabled={busy || text.trim().length < 3}>
                 {busy && !plan ? 'Reading…' : 'Review filters'} <ArrowRight />

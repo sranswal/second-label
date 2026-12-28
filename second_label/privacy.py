@@ -6,17 +6,18 @@ from contextlib import closing
 from pathlib import Path
 from threading import RLock
 
-import duckdb
+from .store import reader
 
 
 class Releases:
-    def __init__(self, path):
+    def __init__(self, path, *, remote=False):
+        self.remote = remote
         self.lock = RLock()
         self.history = set()
         self.store = Path(path).with_name("releases.sqlite3")
         self.cursor = 0
         self.drugs = []
-        with duckdb.connect(str(path), read_only=True) as db:
+        with reader(path) as db:
             self.index = {
                 pid: i
                 for i, (pid,) in enumerate(
@@ -27,6 +28,14 @@ class Releases:
             # Row order and date shifting can change between imports. A bit must
             # always refer to the same pseudonym in every stored release.
             self.scope = hashlib.sha256("\n".join(self.index).encode()).digest()
+            if remote:
+                if not self.store.is_file():
+                    raise ValueError("Missing disclosure history")
+                with closing(sqlite3.connect(self.store)) as state:
+                    if not state.execute(
+                        "SELECT 1 FROM releases WHERE scope=? LIMIT 1", (self.scope,)
+                    ).fetchone():
+                        raise ValueError("Incorrect disclosure history")
             with closing(sqlite3.connect(self.store)) as state:
                 state.execute("""CREATE TABLE IF NOT EXISTS releases (
                     seq INTEGER PRIMARY KEY, scope BLOB NOT NULL, members BLOB NOT NULL,
@@ -67,8 +76,18 @@ class Releases:
                 difference = (previous ^ bits).bit_count()
                 if difference < 10 or 0 < len(self.index) - difference < 10:
                     return None
-            if len(self.history) >= 4096:
+            if len(self.history) >= (512 if self.remote else 4096):
                 return None
+            if self.remote:
+                # Screen three-release inference, including a nearly disjoint
+                # sum or difference and its complement. Only compare new sets.
+                previous_sets = list(self.history - {self.population})
+                for i, left in enumerate(previous_sets):
+                    delta = bits ^ left
+                    for right in previous_sets[:i]:
+                        residual = (delta ^ right).bit_count()
+                        if 0 < residual < 10 or 0 < len(self.index) - residual < 10:
+                            return None
             # Read this record back after commit on the next transaction.
             db.execute(
                 "INSERT INTO releases(scope,members) VALUES(?,?)",

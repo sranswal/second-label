@@ -9,6 +9,7 @@ from pathlib import Path
 
 import duckdb
 
+from . import store
 from .rules import ingredients
 
 VOCAB = json.loads(
@@ -237,7 +238,12 @@ def build(folder, directory, shift=False):
     with tempfile.TemporaryDirectory(dir=directory) as work:
         draft = Path(work) / "draft.duckdb"
         with duckdb.connect(
-            config={"threads": 4, "temp_directory": str(Path(work) / "spill")}
+            config={
+                "threads": 4,
+                **(store.BUDGET if store.constrained else {}),
+                "temp_directory": str(Path(work) / "spill"),
+                "preserve_insertion_order": True,
+            }
         ) as db:
             db.execute("set enable_progress_bar=false")
             db.execute("attach '" + str(draft).replace("'", "''") + "' as store")

@@ -3,11 +3,11 @@
 import re
 from typing import Annotated, Literal
 
-import duckdb
 from fastapi import HTTPException
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from .research import OPS
+from .store import reader
 
 
 class Strict(BaseModel):
@@ -216,7 +216,7 @@ def compile_plan(plan):
 
 def execute(path, ledger, plan):
     sql, params = compile_plan(plan)
-    with duckdb.connect(str(path), read_only=True) as db:
+    with reader(path) as db:
         bits = ledger.mask(row[0] for row in db.execute(sql, params).fetchall())
     n = ledger.publish(bits)
     return {"status": "suppressed"} if n is None else {"status": "ok", "patients": n}

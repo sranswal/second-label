@@ -538,8 +538,8 @@ def model_plan(text, catalog, model):
         ).validate_terms(catalog)
 
 
-def register_ask(app, catalog):
-    model = os.getenv("SECOND_LABEL_MODEL", "").strip()
+def register_ask(app, catalog, *, local=True):
+    model = os.getenv("SECOND_LABEL_MODEL", "").strip() if local else ""
 
     @app.get("/api/ask/status")
     def status():

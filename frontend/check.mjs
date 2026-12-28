@@ -5,9 +5,23 @@ const browser = await chromium.launch({
   headless: true,
 });
 try {
-  const page = await browser.newPage({ viewport: { width: 1440, height: 940 } });
+  const page = await browser.newPage({
+    viewport: { width: 1440, height: 940 },
+    ...(process.env.SECOND_LABEL_TEST_PASSWORD
+      ? {
+          httpCredentials: {
+            username: 'browser',
+            password: process.env.SECOND_LABEL_TEST_PASSWORD,
+            origin: 'http://127.0.0.1:8793',
+          },
+        }
+      : {}),
+  });
   page.setDefaultTimeout(12000);
   const errors = [];
+  page.on('response', (response) => {
+    if (response.status() === 429) errors.push('Rate limited during browser checks');
+  });
   page.on('pageerror', (e) => errors.push(e.message));
   const origin = process.env.SECOND_LABEL_URL || 'http://127.0.0.1:8787';
   const open = async (path) => {

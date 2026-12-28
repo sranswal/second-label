@@ -23,6 +23,8 @@ Checks cover the reference study on shifted data, AND, OR, exclusions, invalid t
 
 ## How the result was checked
 
+Codex prepared a private query database for constrained hosting. Calendar dates became relative days, so the original comparison tests needed to handle integer intervals. The corrected tests compare cohort membership on both representations. A simulated HTTPS proxy exercised authenticated desktop and mobile sessions. The worker's measured Windows working set does not establish a Linux container memory limit.
+
 Codex separated the public explorer from the local query engine. The earlier in-memory history reset on restart. The local engine now persists releases in SQLite. The public exporter checks joint group sizes before publishing any aggregate. Tests cover overlapping and complementary groups, restart behavior, browser requests and rejection of unrecognized input files.
 
 Two exploratory calculations using Pandas and streaming CSV rows agreed on 66. The final DuckDB query derived the same count. The full test compares the qualifying pseudonyms before and after shifting, rather than comparing only totals. A smaller derived fixture exercises age, refills, same-day measurements, exact thresholds, invalid values and failed rebuilds.

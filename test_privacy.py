@@ -54,3 +54,9 @@ class PrivacyTests(unittest.TestCase):
             self.assertIsNone(reopened.publish(group - 1))
             self.assertEqual(reopened.publish(group), 25)
             self.assertEqual(reopened.publish(group >> 10), 15)
+            cloud = Releases(path, remote=True)
+            other = ((1 << 15) - 1) << 25
+            self.assertEqual(cloud.publish(other), 15)
+            # Neither comparison alone is close. Subtracting two disjoint
+            # releases from this candidate would reveal one additional person.
+            self.assertIsNone(cloud.publish(group | other | (1 << 40)))

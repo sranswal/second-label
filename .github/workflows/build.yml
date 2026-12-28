@@ -24,6 +24,11 @@ jobs:
       - run: docker compose config --quiet
       - run: docker build -t second-label:check .
       - run: docker run --rm second-label:check --help
+      - name: Exercise protected startup and disclosure rules within the free memory budget
+        run: |
+          docker run --rm --memory=480m --memory-swap=480m --cpus=1 --network=none \
+            -v "$PWD:/checks:ro" -e PYTHONPATH=/checks --entrypoint python second-label:check \
+            -m unittest test_privacy test_cloud.CloudTests.test_container_startup test_cloud.CloudTests.test_credentials
       - run: |
           docker run --rm --entrypoint python second-label:check -c "
           import os, pathlib, duckdb

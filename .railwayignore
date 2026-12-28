@@ -1,0 +1,17 @@
+data/
+publish/
+**/*.duckdb*
+**/*.sqlite*
+**/*.wal
+**/*.csv
+**/*.zip
+**/*.secret
+**/*.key
+**/*.pem
+**/.env*
+**/node_modules/
+**/dist/
+.venv/
+railway-private/
+**/__pycache__/
+docs/

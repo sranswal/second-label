@@ -6,12 +6,12 @@ from pathlib import Path
 from threading import Lock
 from time import perf_counter
 
-import duckdb
 from fastapi import HTTPException
 
 from .pipeline import build
 from .privacy import Releases
 from .research import QUESTION, compile_query
+from .store import reader
 
 
 def run_lab(path):
@@ -31,7 +31,7 @@ def run_lab(path):
 
     # Derive the fixture from a real matching synthetic event. Never copy a patient key.
     sql, params = compile_query(QUESTION)
-    with duckdb.connect(str(path), read_only=True) as source:
+    with reader(path) as source:
         sample = source.execute(
             f"""with cohort as ({sql})
             select m.code, m.label, o.result from cohort join medications m using(pid)
@@ -103,7 +103,7 @@ def run_lab(path):
         db_path, report = build(base, base / "state")
 
         def snapshot():
-            with duckdb.connect(str(db_path), read_only=True) as db:
+            with reader(db_path) as db:
                 people = set(db.execute(sql, params).fetchall())
                 dates = db.execute(
                     """select p.pid,p.birth_date,c.event_date,m.event_date,o.event_date
@@ -116,7 +116,7 @@ def run_lab(path):
         before, dates = snapshot()
         db_path, shifted = build(base, base / "state", shift=True)
         after, moved = snapshot()
-        with duckdb.connect(str(db_path), read_only=True) as db:
+        with reader(db_path) as db:
             audit = dict(
                 db.execute(
                     "select ordinal,reason from audit where source='observations'"

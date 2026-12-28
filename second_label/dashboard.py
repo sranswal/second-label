@@ -4,8 +4,9 @@ import json
 from functools import lru_cache
 from pathlib import Path
 
-import duckdb
 from pydantic import BaseModel, Field
+
+from .store import reader
 
 
 class Exposure(BaseModel):
@@ -19,7 +20,7 @@ def safe(n):
 def register(app, path, ledger):
     @lru_cache(maxsize=1)
     def dashboard(version):
-        with duckdb.connect(str(path), read_only=True) as db:
+        with reader(path) as db:
             report, shifted = db.execute(
                 "select metrics,shifted from summary"
             ).fetchone()
@@ -69,7 +70,7 @@ def register(app, path, ledger):
 
     @app.post("/api/exposure")
     def exposure(body: Exposure):
-        with duckdb.connect(str(path), read_only=True) as db:
+        with reader(path) as db:
             # Groups are overlapping sets of people. A combination is a single product.
             db.execute(
                 """create temp table exposure as

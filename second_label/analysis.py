@@ -3,10 +3,10 @@
 from functools import lru_cache
 from typing import Literal
 
-import duckdb
 from pydantic import BaseModel, ConfigDict, Field
 
 from .pipeline import VOCAB
+from .store import reader
 
 # Study definitions, not observed answers. Use one unit and one code per study.
 STUDIES = (
@@ -104,14 +104,14 @@ def overlooked(db, ledger):
 def register_analysis(app, path, ledger):
     @app.post("/api/timeline")
     def timeline(query: Timeline):
-        with duckdb.connect(str(path), read_only=True) as db:
+        with reader(path) as db:
             return compare(db, ledger, query)
 
     @app.get("/api/insights")
     @lru_cache(maxsize=1)
     def insights():
         studies = []
-        with duckdb.connect(str(path), read_only=True) as db:
+        with reader(path) as db:
             for drug, code, unit in STUDIES:
                 query = Timeline(drug=drug, lab=code, unit=unit)
                 row = compare(db, ledger, query)

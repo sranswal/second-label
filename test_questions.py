@@ -2,13 +2,16 @@
 
 from collections import defaultdict
 
-import duckdb
-
 from second_label.advanced import Plan, compile_plan
+from second_label.store import reader
 
 
 def check_questions(case, api, path):
-    with duckdb.connect(str(path), read_only=True) as db:
+    def elapsed(day, start):
+        delta = day - start
+        return delta if isinstance(delta, int) else delta.days
+
+    with reader(path) as db:
         starts = defaultdict(dict)
         products = defaultdict(set)
         for pid, drug, day, age, label in db.execute("""
@@ -72,7 +75,7 @@ def check_questions(case, api, path):
                 if pid in starts["simvastatin"] and day > starts["simvastatin"][pid][0]:
                     first_ldl_after.add(pid)
             if code == "4548-4" and pid in met:
-                delta = (day - starts["metformin"][pid][0]).days
+                delta = elapsed(day, starts["metformin"][pid][0])
                 if delta > 0:
                     if first and x > 7:
                         first_after.add(pid)
@@ -84,7 +87,7 @@ def check_questions(case, api, path):
                 if delta < 0 and x > 7:
                     a1c_before_7.add(pid)
             if code == "18262-6" and pid in starts["simvastatin"]:
-                delta = (day - starts["simvastatin"][pid][0]).days
+                delta = elapsed(day, starts["simvastatin"][pid][0])
                 if delta < 0:
                     ldl_before.add(pid)
                 if -90 <= delta < 0 and x < 100:

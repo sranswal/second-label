@@ -38,7 +38,7 @@ export function Guide({ d }: { d: Dashboard }) {
           {d.shifted
             ? 'Dates use a consistent offset per patient, preserving event order.'
             : 'This import retains original calendar dates.'}{' '}
-          The local service keeps a private history of released groups across restarts for the same
+          The service keeps a private history of released groups across restarts for the same
           patient population. It checks small differences and near-complements. More complex
           comparisons may still reveal information. Use only synthetic records on a trusted device.
         </p>

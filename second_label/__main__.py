@@ -1,5 +1,6 @@
 import argparse
 import json
+import os
 from pathlib import Path
 
 import duckdb
@@ -9,6 +10,10 @@ from .research import QUESTION, app_for, count
 
 
 def main():
+    if os.getenv("RAILWAY_ENVIRONMENT_ID"):
+        raise SystemExit(
+            "Railway requires the authenticated second_label.cloud entry point."
+        )
     parser = argparse.ArgumentParser(prog="second_label")
     parser.add_argument(
         "action",

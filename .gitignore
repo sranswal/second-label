@@ -6,6 +6,9 @@ node_modules/
 frontend/dist/
 *.duckdb*
 *.sqlite*
+*.wal
+*.secret
+/railway-private/
 frontend/public-site/dist/
 *.csv
 *.zip

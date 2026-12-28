@@ -2,13 +2,13 @@
 
 from typing import Literal
 
-import duckdb
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from .privacy import Releases
+from .store import reader
 
 OPS = {"gt": ">", "ge": ">=", "lt": "<", "le": "<=", "eq": "="}
 
@@ -101,7 +101,7 @@ def compile_query(q, existence_only=False):
 
 def count(path, q, ledger=None, explain=False):
     ledger = ledger or Releases(path)
-    with duckdb.connect(str(path), read_only=True) as db:
+    with reader(path) as db:
 
         def members(query, existence=False):
             sql, args = compile_query(query, existence)
@@ -149,7 +149,7 @@ def count(path, q, ledger=None, explain=False):
             return result
 
 
-def app_for(path):
+def app_for(path, *, remote=None):
     from pathlib import Path
 
     from fastapi.staticfiles import StaticFiles
@@ -161,22 +161,23 @@ def app_for(path):
     from .dashboard import register
     from .lab import register_lab
 
-    ledger = Releases(path)
+    ledger = Releases(path, remote=remote is not None)
     app = FastAPI(title="Second Label", docs_url=None, redoc_url=None, openapi_url=None)
     app.add_middleware(
-        TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"]
+        TrustedHostMiddleware,
+        allowed_hosts=[remote] if remote else ["127.0.0.1", "localhost", "testserver"],
     )
 
     @app.middleware("http")
     async def local_only(request, call_next):
-        # The network-facing explorer is static. Keep browser requests to the
-        # private service same-origin, including calls to the optional model.
+        # Railway terminates HTTPS before forwarding to the private worker.
+        expected = "https://" + remote if remote else str(request.base_url).rstrip("/")
         origin = request.headers.get("origin")
         if (
             request.url.path != "/"
             and request.headers.get("sec-fetch-site") == "cross-site"
-        ) or (origin and origin != str(request.base_url).rstrip("/")):
-            return JSONResponse({"error": "Local requests only"}, status_code=403)
+        ) or (origin and origin != expected):
+            return JSONResponse({"error": "Same origin required"}, status_code=403)
         response = await call_next(request)
         response.headers["Cache-Control"] = "no-store"
         response.headers["Referrer-Policy"] = "no-referrer"
@@ -204,7 +205,7 @@ def app_for(path):
 
     catalog = register(app, path, ledger)
     register_advanced(app, path, ledger, catalog)
-    register_ask(app, catalog)
+    register_ask(app, catalog, local=not remote)
     register_analysis(app, path, ledger)
     register_lab(app, path)
     dist = Path(__file__).resolve().parents[1] / "frontend" / "dist"
