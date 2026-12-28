@@ -36,6 +36,10 @@ Checks cover the reference study on shifted data, AND, OR, exclusions, invalid t
 | Session handling | A live Chrome check timed out. A retry succeeded, but review found a duplicate session request that could return after sign-in. | Remove the duplicate check and ignore stale responses. Verify guest entry from the landing page and the mobile dialog, then sign out. |
 | Documentation | Older screenshots and the proposal described a local application and a limited static explorer. | Capture the deployed guest workspace in Chrome, link the full application and distinguish the separate static build. |
 
+## Walkthrough and documentation
+
+Codex captured the live guest interface and edited a [short walkthrough](https://youtu.be/wxoktXx6kDU) with a timed narration script. Review identified distracting camera movement and excessive length. The revised cut uses four focused close-ups and runs for two and a half minutes. The README trailer uses the local silent cut. The command output and AI correction are typeset inserts from a real local run and this log.
+
 ## How the result was checked
 
 Live HTTPS checks returned 66 matches and 11 passing Privacy Lab checks. The dashboard returned 401 before guest entry and after sign-out. A guest request for the database path returned 403. Ask, the advanced builder, timeline, insights and researcher sign-in also responded successfully. Chrome checks covered viewport widths from 360 to 1,440 pixels. These checks do not prove resistance to every inference attack or guarantee cloud uptime.
@@ -46,4 +50,4 @@ Codex separated the public explorer from the local query engine. The earlier in-
 
 Two exploratory calculations using Pandas and streaming CSV rows agreed on 66. The final DuckDB query derived the same count. The full test compares the qualifying pseudonyms before and after shifting, rather than comparing only totals. A smaller derived fixture exercises age, refills, same-day measurements, exact thresholds, invalid values and failed rebuilds.
 
-The browser regression runs the actual Privacy Lab, checks all visible results, tests count suppression and narrows the medication review to the oxycodone combination. The fresh native installation passed. Docker configuration and Linux wheel availability were checked separately. No Docker runtime was available for a local image build.
+The browser regression runs the actual Privacy Lab, checks all visible results, tests count suppression and narrows the medication review to the oxycodone combination. The fresh native installation passed. Docker configuration and Linux wheel availability were checked separately. No Docker runtime was available for a local image build. The [GitHub workflow](.github/workflows/build.yml) builds and exercises the container with fixtures.
