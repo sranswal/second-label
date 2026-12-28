@@ -31,6 +31,8 @@ __pycache__/
 !/docs/screenshots/
 /docs/screenshots/*
 !/docs/screenshots/landing.png
+!/docs/screenshots/studio.png
+!/docs/screenshots/timeline.png
 !/docs/screenshots/ask.png
 !/docs/screenshots/privacy-lab.png
 *.pem

@@ -6,20 +6,32 @@
 
 <p align="center">
   <strong>Explore prescriptions, combinations and lab results in synthetic clinical records.</strong><br>
-  Ask a question, review the clinical filters and count distinct patients locally.
+  Ask a question, review the filters and count distinct patients without opening a patient chart.
 </p>
 
 <p align="center">
-  <a href="#run-locally">Quick start</a> &nbsp;·&nbsp;
-  <a href="#railway">Full app on Railway</a> &nbsp;·&nbsp;
-  <a href="#public-explorer">Public explorer</a> &nbsp;·&nbsp;
+  <a href="https://second-label-production.up.railway.app/"><strong>Open Second Label ↗</strong></a> &nbsp;·&nbsp;
+  <a href="#run-locally">Run locally</a> &nbsp;·&nbsp;
+  <a href="#railway">Hosting</a> &nbsp;·&nbsp;
+  <a href="#public-explorer">Static explorer</a> &nbsp;·&nbsp;
   <a href="#ask-second-label">Ask Second Label</a> &nbsp;·&nbsp;
   <a href="#privacy-model">Privacy</a> &nbsp;·&nbsp;
   <a href="#api-and-tests">API &amp; tests</a> &nbsp;·&nbsp;
-  <a href="docs/Second-Label-Proposal.pdf">Design overview (PDF)</a>
+  <a href="docs/Second-Label-Proposal.pdf">One-page proposal</a> &nbsp;·&nbsp;
+  <a href="AI_LOG.md">AI usage log</a>
 </p>
 
-![Second Label overview with the prescription explorer and source totals](docs/screenshots/landing.png)
+[![Second Label landing page with Explore as guest and researcher sign-in](docs/screenshots/landing.png)](https://second-label-production.up.railway.app/)
+
+## Try the live workspace
+
+[Open Second Label](https://second-label-production.up.railway.app/) and choose **Explore as guest**. No password, API key or download is required. A guest session lasts up to two hours. The service may take a moment to wake after inactivity.
+
+1. **Research Studio** opens with the metformin study. Follow the cohort from 3,539 synthetic patients to **66 matches**. Change a criterion, inspect withheld steps and export the result as JSON.
+2. **[Ask Second Label](https://second-label-production.up.railway.app/#ask)** turns a question into editable filters. Try “How many adults with diabetes had HbA1c above 5.7% after starting metformin?” Review the filters and run the study.
+3. **[Insights](https://second-label-production.up.railway.app/#insights)** lets you compare paired lab readings. **[Privacy Lab](https://second-label-production.up.railway.app/#privacy)** runs 11 checks on isolated test data.
+
+Guests and signed-in researchers share the same disclosure history. Signing out ends the session without resetting those checks. The database, patient histories and credentials stay out of the repository.
 
 ## What a medication search can miss
 
@@ -27,10 +39,15 @@ The idea for Second Label came from a question about medicine restrictions acros
 
 Among 2,133 patients prescribed acetaminophen, **455 received it only in combination products**. A narrower review of products containing both acetaminophen and oxycodone finds 386 patients. The records show prescriptions. They cannot establish consumption, harm or exposure to a particular batch.
 
-| Review the cohort | Inspect the safeguards |
+| Research Studio | Ask Second Label |
 |:---:|:---:|
-| [![Editable diabetes, metformin and HbA1c filters with the released count](docs/screenshots/ask.png)](docs/screenshots/ask.png) | [![Privacy Lab showing a rejected measurement with an incompatible unit](docs/screenshots/privacy-lab.png)](docs/screenshots/privacy-lab.png) |
-| Check each filter before running a study. | See how the importer handles bad inputs. |
+| [![Study criteria and 66 matching patients](docs/screenshots/studio.png)](docs/screenshots/studio.png) | [![Natural-language question and editable filters](docs/screenshots/ask.png)](docs/screenshots/ask.png) |
+| Change the criteria and follow the count. | Review how the parser interpreted a question. |
+
+| Clinical timeline | Privacy Lab |
+|:---:|:---:|
+| [![Paired LDL results before and after the first simvastatin prescription](docs/screenshots/timeline.png)](docs/screenshots/timeline.png) | [![Eleven checks passed with the wrong-unit test expanded](docs/screenshots/privacy-lab.png)](docs/screenshots/privacy-lab.png) |
+| Compare readings from the same people. | See why an incompatible lab unit was rejected. |
 
 ### Reference study
 
@@ -82,7 +99,7 @@ For a custom folder, set `SECOND_LABEL_DATA` to an absolute directory path and o
 
 ## Railway
 
-The authenticated service runs the full React workspace, FastAPI, the built-in question parser, the visual builder, timelines and live Privacy Lab. By default, only the health check is anonymous. The optional loopback model stays local. The default configuration is for a small, trusted group. The optional guest mode below opens aggregate research to anyone with the URL. The separate [public explorer](#public-explorer) offers a fixed set of precomputed results.
+The [live service](https://second-label-production.up.railway.app/) has guest access enabled and runs the full React workspace, FastAPI, the built-in question parser, the visual builder, timelines and live Privacy Lab. By default, only the health check is anonymous. The optional loopback model stays local. Anyone with the live URL can start a guest session. The separate [public explorer](#public-explorer) offers a fixed set of precomputed results.
 
 ### Prepare private state on your computer
 
@@ -101,7 +118,7 @@ The second command creates a random password and prints a JSON configuration con
 
 1. Create a Railway project and an empty service. Attach a persistent [volume](https://docs.railway.com/volumes/reference) at `/state`. Generate a Railway HTTPS domain. Configure one replica. Use the repository's `railway.toml` and Dockerfile, with no custom build or pre-deploy import.
 2. In the service variables, set `SECOND_LABEL_SHA256` to the printed checksum and `SECOND_LABEL_ACCESS` to the JSON object alone. Use sealed variables for access configuration. Railway supplies `PORT`, `RAILWAY_PUBLIC_DOMAIN` and `RAILWAY_VOLUME_MOUNT_PATH`. For a root-owned mount set `RAILWAY_RUN_UID=0` for initialization. The launcher assigns ownership of the volume and two files, clears supplementary groups and drops to UID/GID 10001 before opening the app.
-3. For **first provisioning only**, link the Railway CLI to the correct empty service and volume. Check the volume name with `railway volume list`. Set the two destination paths relative to the volume root. Use the [volume file commands](https://docs.railway.com/cli/volume) from the repository root.
+3. For **first provisioning only**, link the Railway CLI to the correct empty service and volume. Volume file transfers require a running container. Start a temporary container with no web server (for example, BusyBox running `sleep 1800`) and register a temporary SSH key for the transfer. Check the volume name with `railway volume list`. Set the two destination paths relative to the volume root. Use the [volume file commands](https://docs.railway.com/cli/volume) from the repository root.
 
 ```sh
 railway volume files upload ./data/railway-private/research.duckdb /research.duckdb
@@ -109,7 +126,7 @@ railway volume files upload ./data/railway-private/releases.sqlite3 /releases.sq
 railway volume files list /
 ```
 
-4. Connect the code repository and deploy. The [start command](https://docs.railway.com/deployments/start-command) is `python -m second_label.cloud`. The [health check](https://docs.railway.com/deployments/healthchecks) is `/healthz`. Missing or mismatched state fails startup. Verify the root prompts for credentials and `/api/dashboard` returns HTTP 401 without credentials. Sign in over HTTPS, run the reference study and check Privacy Lab. Use a private browser window and close it after use because browsers can cache Basic credentials.
+4. Verify both remote checksums, revoke the temporary key and replace the temporary container with the GitHub service. Configure the cloud command and health check in the service settings, then deploy. The [start command](https://docs.railway.com/deployments/start-command) is `python -m second_label.cloud`. The [health check](https://docs.railway.com/deployments/healthchecks) is `/healthz`. Missing or mismatched state fails startup. With guest mode disabled, verify the root prompts for credentials and `/api/dashboard` returns HTTP 401 without credentials. Sign in over HTTPS, run the reference study and check Privacy Lab. Use a private browser window and close it after use because browsers can cache Basic credentials.
 
 Keep the original volume on every code redeploy. Never replace a live ledger with the initial copy. Back up the private state together with the service stopped. Restoring an old ledger loses disclosure history. Avoid parallel independent services for the same data. Monitor [free usage](https://docs.railway.com/pricing/free-plan), including the transition from trial to Free. Idle services can sleep and exhausted credits can stop the service.
 
@@ -136,7 +153,7 @@ docker run --rm --memory=480m --memory-swap=480m --cpus=1 --network=none \
 
 ## Public explorer
 
-The public build works on a static host. Visitors can ask simple questions about diabetes, metformin, hypertension, the recorded BMI finding and the metformin follow-up study. They can combine these criteria with AND, OR and exclusions. Try “How many patients have diabetes without metformin?” The browser computes the result locally. Privacy Lab shows checks completed during the build. The full question parser, custom thresholds, timelines and database stay on the local machine.
+This separate, optional build works on a static host. The live Railway link above runs the full application. Visitors can ask simple questions about diabetes, metformin, hypertension, the recorded BMI finding and the metformin follow-up study. They can combine these criteria with AND, OR and exclusions. Try “How many patients have diabetes without metformin?” The browser computes the result locally. Privacy Lab shows checks completed during the build. The full question parser, custom thresholds, timelines and database stay on the local machine.
 
 After installing the native dependencies, run these commands from the repository root with the virtual environment active.
 
@@ -161,11 +178,11 @@ The Chrome check verifies the file list, network requests, selected counts and s
 
 ## Ask Second Label
 
-Open [Ask Second Label](http://127.0.0.1:8787/#ask) and try “How many adults with diabetes had HbA1c above 5.7% after starting metformin?” Select **Review filters**, check the age, comparison and timing, then **Run study**. Editing a filter clears the previous answer. The featured study uses the same imported data and disclosure history as Research studio.
+Open [Ask Second Label](https://second-label-production.up.railway.app/#ask) and try “How many adults with diabetes had HbA1c above 5.7% after starting metformin?” Select **Review filters**, check the age, comparison and timing, then **Run study**. Editing a filter clears the previous answer. The featured study uses the same imported data and disclosure history as Research studio.
 
 For a second example, ask “How many patients have both diabetes and hypertension?” Change **All must match** to **At least one** to count anyone with either diagnosis. Switch hypertension to **Exclude** to count people with diabetes who have no recorded hypertension.
 
-The [Advanced builder](http://127.0.0.1:8787/#builder) also works from scratch. Combine up to eight diagnosis, prescription or measurement filters. Exclusions and the required prescription always apply, even in OR mode. A second ingredient in the same product restricts which prescriptions establish the first start. Ages are inclusive at that start. Lab windows include days 1 through the chosen limit on the selected side, skipping day zero. Each lab rule can match a different observation. Missing documentation cannot establish clinical absence.
+The [Advanced builder](https://second-label-production.up.railway.app/#builder) also works from scratch. Combine up to eight diagnosis, prescription or measurement filters. Exclusions and the required prescription always apply, even in OR mode. A second ingredient in the same product restricts which prescriptions establish the first start. Ages are inclusive at that start. Lab windows include days 1 through the chosen limit on the selected side, skipping day zero. Each lab rule can match a different observation. Missing documentation cannot establish clinical absence.
 
 **Nested groups.** Ask “How many patients have (diabetes or hypertension) and (metformin or lisinopril)?” In the builder, add filters and select **Group filters with AND, OR and NOT**. Edit the numbered expression, for example `(1 OR 2) AND NOT (3 OR 4)`. Use each number exactly once. Parentheses can nest eight levels deep. NOT precedes AND, then OR. Custom logic scopes exclusions to the specified group. The required prescription and age filters still apply to the whole expression.
 
@@ -210,7 +227,7 @@ Direct identifiers stay out of the research store. A local secret generates HMAC
 
 **Public explorer.** Each person belongs to exactly one group defined by the five yes/no criteria. A build fails if a nonempty group contains fewer than ten people. Every supported answer combines whole groups, including when visitors apply exclusions. The counts, labels and check descriptions are public and downloadable. Empty combinations can be inferred. Compare new releases with prior publications before changing the data or criteria.
 
-**Authenticated cloud workspace.** The server inherits the original release history at packaging time. It also checks a new group against pairs of previous groups. A symmetric difference across all three groups, or its complement, containing one through nine people blocks the new release. The cloud budget is 512 distinct memberships including initial dashboard counts. Existing groups remain available at the limit. The server disables the optional local model and uses read-only queries with external DuckDB access disabled.
+**Cloud workspace.** The server inherits the original release history at packaging time. It also checks a new group against pairs of previous groups. A symmetric difference across all three groups, or its complement, containing one through nine people blocks the new release. The cloud budget is 512 distinct memberships including initial dashboard counts. Existing groups remain available at the limit. The server disables the optional local model and uses read-only queries with external DuckDB access disabled.
 
 **Limits.** These checks reduce disclosure risk but cannot prevent every multi-query inference. The public partition protects the supported combinations within a single release. No mode provides differential privacy or protects against all outside information. Keep local mode on loopback and use the authenticated entry point for hosted access. Use only the synthetic dataset.
 
@@ -218,6 +235,10 @@ Direct identifiers stay out of the research store. A local secret generates HMAC
 
 | Route | Purpose |
 |---|---|
+| GET /session | Current access mode |
+| POST /session/guest | Start a guest session on a guest-enabled host |
+| POST /session/member | Start a researcher session with valid credentials on a guest-enabled host |
+| POST /session/end | Invalidate the current session on a guest-enabled host |
 | GET /api/dashboard | Aggregate import summary and visible vocabulary |
 | GET /api/ask/status | Whether local model assistance is configured |
 | POST /api/ask | Preview a plan or request clarification, e.g. `{"question":"patients with diabetes and hypertension","assist":false}` |

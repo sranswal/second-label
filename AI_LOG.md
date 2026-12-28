@@ -2,6 +2,10 @@
 
 OpenAI Codex assisted with CSV profiling, implementation, tests, interface design and documentation. The default workflow uses deterministic Python and SQL and requires no AI credentials.
 
+[Open the live workspace](https://second-label-production.up.railway.app/) · [One-page proposal](docs/Second-Label-Proposal.pdf) · [Source and setup](README.md)
+
+Choose **Explore as guest** to use the full synthetic research workspace for up to two hours. The hosted parser runs without a model. Codex helped build and test the software. It does not decide which patients match a live query.
+
 ## What changed after review
 
 | Task | Initial suggestion or implementation | Correction and evidence |
@@ -21,7 +25,20 @@ Codex implemented the deterministic parser, optional loopback model adapter, edi
 
 Checks cover the reference study on shifted data, AND, OR, exclusions, invalid terms, date direction, withheld counts and browser interaction. Model calls use a test double to verify explicit opt-in and rejection of malformed or unsupported suggestions. Live model quality has not been evaluated.
 
+## Research tools and deployment
+
+| Work assisted by Codex | What needed review | Change and evidence |
+|---|---|---|
+| Automated insights and clinical timeline | A change between two group medians can differ from the typical change within a person. | Pair the nearest qualifying days for each patient, then take the median of individual changes. The simvastatin review includes 171 paired LDL histories at 365 days and 37 at 180 days. Show coverage and avoid causal claims. |
+| Private Railway storage | The file transfer needed a running container, but application startup requires both private files. | Use a temporary container without a web server. Verify the snapshot and disclosure ledger checksums, revoke the transfer key and keep the original CSVs and identity key local. |
+| Cloud startup | The first GitHub build selected the local entry point. Railway initially reported success while the website returned 502. | The local entry point refused cloud traffic. Set the authenticated cloud command and health check directly, then verify the external URL and API separately. |
+| Guest access | A browser password prompt blocked visitors before they could see the product. A shared password would expose credentials. | Offer a two-hour guest session with an allowlist of aggregate research routes. Keep researcher sign-in separate. Every session uses the same persistent ledger and shared resource limits. |
+| Session handling | A live Chrome check timed out. A retry succeeded, but review found a duplicate session request that could return after sign-in. | Remove the duplicate check and ignore stale responses. Verify guest entry from the landing page and the mobile dialog, then sign out. |
+| Documentation | Older screenshots and the proposal described a local application and a limited static explorer. | Capture the deployed guest workspace in Chrome, link the full application and distinguish the separate static build. |
+
 ## How the result was checked
+
+Live HTTPS checks returned 66 matches and 11 passing Privacy Lab checks. The dashboard returned 401 before guest entry and after sign-out. A guest request for the database path returned 403. Ask, the advanced builder, timeline, insights and researcher sign-in also responded successfully. Chrome checks covered viewport widths from 360 to 1,440 pixels. These checks do not prove resistance to every inference attack or guarantee cloud uptime.
 
 Codex prepared a private query database for constrained hosting. Calendar dates became relative days, so the original comparison tests needed to handle integer intervals. The corrected tests compare cohort membership on both representations. A simulated HTTPS proxy exercised authenticated desktop and mobile sessions. The worker's measured Windows working set does not establish a Linux container memory limit.
 
