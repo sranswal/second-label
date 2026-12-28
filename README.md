@@ -82,7 +82,7 @@ For a custom folder, set `SECOND_LABEL_DATA` to an absolute directory path and o
 
 ## Railway
 
-The authenticated service runs the full React workspace, FastAPI, the built-in question parser, the visual builder, timelines and live Privacy Lab. Only the health check is anonymous. The optional loopback model stays local. This configuration is for a small, trusted group working with the synthetic data. Use the separate [public explorer](#public-explorer) for anonymous visitors.
+The authenticated service runs the full React workspace, FastAPI, the built-in question parser, the visual builder, timelines and live Privacy Lab. By default, only the health check is anonymous. The optional loopback model stays local. The default configuration is for a small, trusted group. The optional guest mode below opens aggregate research to anyone with the URL. The separate [public explorer](#public-explorer) offers a fixed set of precomputed results.
 
 ### Prepare private state on your computer
 
@@ -112,6 +112,12 @@ railway volume files list /
 4. Connect the code repository and deploy. The [start command](https://docs.railway.com/deployments/start-command) is `python -m second_label.cloud`. The [health check](https://docs.railway.com/deployments/healthchecks) is `/healthz`. Missing or mismatched state fails startup. Verify the root prompts for credentials and `/api/dashboard` returns HTTP 401 without credentials. Sign in over HTTPS, run the reference study and check Privacy Lab. Use a private browser window and close it after use because browsers can cache Basic credentials.
 
 Keep the original volume on every code redeploy. Never replace a live ledger with the initial copy. Back up the private state together with the service stopped. Restoring an old ledger loses disclosure history. Avoid parallel independent services for the same data. Monitor [free usage](https://docs.railway.com/pricing/free-plan), including the transition from trial to Free. Idle services can sleep and exhausted credits can stop the service.
+
+### Optional guest access
+
+For the synthetic workspace, set `SECOND_LABEL_GUEST=1` and redeploy to enable a public landing page. **Explore as guest** starts a two-hour session and opens Research Studio. **Sign in** accepts researcher credentials. Both paths use the same disclosure history. Guests can use all current research tools through an explicit route list. No one receives database files or administrative access. Remove the variable and redeploy to restore the private sign-in prompt.
+
+Anyone can create a guest session, including automated clients. The session cookie is HTTPS-only, HttpOnly and SameSite Strict. Sign-out invalidates the session on the server. A worker restart ends all sessions. Guests share a limit of 120 requests per minute and the entire service accepts 40 new sessions per minute. Heavy use can consume the hosting allowance or exhaust the shared disclosure budget. Never enable this mode for real patient data.
 
 ### Resource and access controls
 

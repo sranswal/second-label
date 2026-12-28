@@ -191,6 +191,11 @@ def app_for(path, *, remote=None):
     async def invalid(request, exc):
         return JSONResponse({"error": "Invalid cohort criteria"}, status_code=422)
 
+    @app.get("/session")
+    def session():
+        # Guest-enabled deployments intercept this route in the cloud gateway.
+        return {"status": "direct"}
+
     @app.post("/count")
     def query(criteria: Cohort):
         return count(path, criteria, ledger)

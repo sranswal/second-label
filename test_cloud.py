@@ -90,6 +90,49 @@ class CloudTests(unittest.TestCase):
             {"status": "suppressed"},
         )
 
+    @patch.dict(os.environ, {"SECOND_LABEL_GUEST": "1"})
+    def test_guest(self):
+        api = self.client(self.create())
+        self.assertEqual(api.get("/session").json()["status"], "visitor")
+        response = api.get("/api/dashboard")
+        self.assertEqual(response.status_code, 401)
+        self.assertNotIn("www-authenticate", response.headers)
+        self.assertEqual(
+            api.post(
+                "/session/guest", headers={"Origin": "https://other.test"}
+            ).status_code,
+            403,
+        )
+        self.assertEqual(api.post("/session/member").status_code, 401)
+        login = api.post("/session/guest")
+        self.assertEqual(login.json()["status"], "guest")
+        for flag in ("Secure", "HttpOnly", "SameSite=Strict", "__Host-sl="):
+            self.assertIn(flag, login.headers["set-cookie"])
+        self.assertEqual(api.get("/api/dashboard").status_code, 200)
+        self.assertEqual(api.get("/state/research.duckdb").status_code, 403)
+        self.assertEqual(
+            api.get("/research/metformin").json(), {"status": "suppressed"}
+        )
+        self.assertEqual(
+            api.post("/count", json={"drug": "metformin"}).json()["patients"], 14
+        )
+        old = api.cookies.get("__Host-sl")
+        self.assertEqual(api.post("/session/end").json()["status"], "visitor")
+        self.assertEqual(
+            api.get(
+                "/api/dashboard", headers={"cookie": "__Host-sl=" + old}
+            ).status_code,
+            401,
+        )
+        self.assertEqual(
+            api.post("/session/member", auth=self.auth).json()["status"], "member"
+        )
+        self.assertEqual(api.get("/session").json()["status"], "member")
+        with patch(
+            "second_label.cloud.time.time", return_value=self.users["member"][1] + 1
+        ):
+            self.assertEqual(api.get("/api/dashboard").status_code, 401)
+
     def test_controls(self):
         checksum = self.create()
         with self.assertRaises(ValueError):

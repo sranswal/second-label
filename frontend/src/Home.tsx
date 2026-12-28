@@ -36,24 +36,24 @@ function Stats({ d }: { d: Dashboard }) {
     </div>
   );
 }
-export function Home({ d }: { d: Dashboard }) {
+export function Hero({ actions }: { actions?: React.ReactNode }) {
   return (
-    <>
-      <section className="hero">
-        <div className="wrap">
-          <div className="copy">
-            <div className="eyebrow">
-              <i /> Clinical research platform
-            </div>
-            <h1>
-              See beyond the
-              <br />
-              <em>prescription.</em>
-            </h1>
-            <p>
-              Find out how many people were prescribed a medicine, which combinations a search might
-              miss, and what their lab tests showed afterward.
-            </p>
+    <section className="hero">
+      <div className="wrap">
+        <div className="copy">
+          <div className="eyebrow">
+            <i /> Clinical research platform
+          </div>
+          <h1>
+            See beyond the
+            <br />
+            <em>prescription.</em>
+          </h1>
+          <p>
+            Find out how many people were prescribed a medicine, which combinations a search might
+            miss, and what their lab tests showed afterward.
+          </p>
+          {actions ?? (
             <div className="actions">
               <a className="btn" href="#studio">
                 Open research studio <ArrowRight />
@@ -63,10 +63,17 @@ export function Home({ d }: { d: Dashboard }) {
                 Explore medications
               </a>
             </div>
-          </div>
-          <Capsule />
+          )}
         </div>
-      </section>
+        <Capsule />
+      </div>
+    </section>
+  );
+}
+export function Home({ d }: { d: Dashboard }) {
+  return (
+    <>
+      <Hero />
       <Stats d={d} />
       <section className="wrap section">
         <div className="heading">

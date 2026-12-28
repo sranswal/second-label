@@ -1,4 +1,4 @@
-"""One authenticated Railway worker. Only /healthz is anonymous."""
+"""Single Railway worker with optional guest access to aggregate research."""
 
 import argparse
 import asyncio
@@ -17,6 +17,7 @@ from pathlib import Path
 
 import uvicorn
 from starlette.datastructures import Headers
+from starlette.requests import Request
 from starlette.responses import JSONResponse
 
 from . import store
@@ -27,6 +28,25 @@ ACCOUNT = re.compile(r"[A-Za-z0-9_-]{1,40}")
 HASH = re.compile(r"[a-f0-9]{64}")
 DOMAIN = re.compile(r"[a-z0-9][a-z0-9-]{0,62}\.up\.railway\.app")
 MAX_BODY = 8192
+COOKIE = "__Host-sl"
+GUEST = "@guest"  # Outside the allowed account alphabet
+GUEST_ROUTES = {
+    "GET": {
+        "/api/dashboard",
+        "/api/insights",
+        "/api/ask/status",
+        "/research/metformin",
+    },
+    "POST": {
+        "/count",
+        "/api/ask",
+        "/api/explain",
+        "/api/exposure",
+        "/api/advanced",
+        "/api/timeline",
+        "/api/privacy-lab",
+    },
+}
 
 
 def credential(name, days):
@@ -105,6 +125,10 @@ class Gateway:
         self.failed = Window(40)
         self.all = Window(240)
         self.limits = {name: Window(90) for name in users}
+        self.open = os.getenv("SECOND_LABEL_GUEST") == "1"
+        self.sessions = {}
+        self.starts = Window(40)
+        self.limits[GUEST] = Window(120)
         self.lab = Window(5)
         self.slot = asyncio.Semaphore(1)
 
@@ -137,7 +161,73 @@ class Gateway:
             return await respond(400, "Invalid request")
         scope = {**scope, "scheme": "https"}
         user = identify(h.get("authorization", ""), self.users)
-        if not user:
+        static = (
+            self.open
+            and method in ("GET", "HEAD")
+            and (
+                path in ("/", "/index.html", "/mark.svg")
+                or re.fullmatch(r"/assets/[\w.-]+\.(?:js|css|woff2|svg)", path)
+            )
+        )
+        if self.open:
+            now = time.time()
+            token = Request(scope).cookies.get(COOKIE, "")
+            for key, (_, expiry) in list(self.sessions.items()):
+                if expiry <= now:
+                    del self.sessions[key]
+            if method == "POST" and path in (
+                "/session/guest",
+                "/session/member",
+                "/session/end",
+            ):
+                if h.getlist("origin") != ["https://" + self.domain]:
+                    return await respond(403, "Origin required")
+                if h.get("content-length", "0") != "0" or "transfer-encoding" in h:
+                    return await respond(400, "Empty request required")
+                attrs = "; Secure; HttpOnly; SameSite=Strict; Path=/"
+                if path == "/session/end":
+                    self.sessions.pop(token, None)
+                    return await respond(
+                        200, "visitor", **{"Set-Cookie": f"{COOKIE}=; Max-Age=0{attrs}"}
+                    )
+                if path == "/session/guest":
+                    user = GUEST
+                if not user:
+                    return await respond(
+                        401 if self.failed.admit() else 429, "Sign in failed"
+                    )
+                if not self.starts.admit() or (
+                    len(self.sessions) >= 512 and token not in self.sessions
+                ):
+                    return await respond(429, "Try later")
+                self.sessions.pop(token, None)
+                key = secrets.token_urlsafe(32)
+                expires = now + 7200
+                if user != GUEST:
+                    expires = min(expires, self.users[user][1])
+                self.sessions[key] = (user, expires)
+                return await respond(
+                    200,
+                    "guest" if user == GUEST else "member",
+                    **{
+                        "Set-Cookie": f"{COOKIE}={key}; Max-Age={int(expires - now)}{attrs}"
+                    },
+                )
+            if not user and "authorization" not in h and token in self.sessions:
+                user = self.sessions[token][0]
+            if method == "GET" and path == "/session":
+                return await respond(
+                    200, "guest" if user == GUEST else "member" if user else "visitor"
+                )
+            if not static and not user:
+                return await respond(401, "Session required")
+            if (
+                not static
+                and user == GUEST
+                and path not in GUEST_ROUTES.get(method, set())
+            ):
+                return await respond(403, "Unavailable")
+        if not user and not static:
             if not self.failed.admit():
                 return await respond(429, "Try later", **{"Retry-After": "60"})
             return await respond(
@@ -145,7 +235,7 @@ class Gateway:
             )
         if method == "POST" and h.get("origin") != "https://" + self.domain:
             return await respond(403, "Origin required")
-        if (
+        if not static and (
             not self.all.admit()
             or not self.limits[user].admit()
             or (path == "/api/privacy-lab" and not self.lab.admit())

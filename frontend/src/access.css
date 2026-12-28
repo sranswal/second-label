@@ -1,0 +1,151 @@
+.entrance .bar .secondary {
+  min-height: 40px;
+  padding: 0 16px;
+}
+.entrance .actions span,
+.access-note {
+  color: var(--sub);
+  font-size: 14px;
+}
+.entrance .actions {
+  flex-wrap: wrap;
+  gap: 18px;
+}
+.tour {
+  background: #fff;
+  border-block: 1px solid var(--line);
+}
+.tour .wrap {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5%;
+  padding: 42px 0;
+}
+.tour svg {
+  color: var(--teal);
+  width: 26px;
+  height: 26px;
+}
+.tour h3 {
+  margin: 14px 0 6px;
+  font-size: 19px;
+}
+.tour p,
+.access-panel p {
+  font-size: 15px;
+  margin: 0;
+}
+.access-note {
+  padding: 22px 0;
+}
+.access-panel {
+  color: var(--ink);
+  width: min(440px, 92vw);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: clamp(22px, 5vw, 36px);
+  box-shadow: 0 24px 90px #072d2840;
+}
+.access-panel::backdrop {
+  background: #092e2a80;
+  backdrop-filter: blur(5px);
+}
+.access-panel .dismiss {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  padding: 8px;
+}
+.access-panel h2 {
+  font-size: 34px;
+  margin: 16px 0 8px;
+}
+.access-panel .btn {
+  width: 100%;
+  margin: 18px 0 23px;
+}
+.access-panel form {
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+  display: grid;
+  gap: 13px;
+}
+.access-panel label {
+  display: grid;
+  gap: 5px;
+  font-weight: 550;
+  font-size: 14px;
+}
+.access-panel input {
+  min-height: 42px;
+  width: 100%;
+}
+.access-error {
+  padding: 10px;
+  color: #863921;
+  background: #fff2eb;
+  font-size: 14px;
+}
+.signed .end-session {
+  font-size: 13px;
+  gap: 6px;
+  white-space: nowrap;
+}
+.signed .end-session svg {
+  width: 17px;
+}
+.signed nav {
+  gap: clamp(12px, 1.6vw, 25px);
+}
+@media (max-width: 1170px) {
+  .signed .end-session span {
+    display: none;
+  }
+  .signed.bar {
+    gap: 9px;
+  }
+}
+@media (min-width: 901px) and (max-width: 1080px) {
+  .signed .ask-link {
+    font-size: 0;
+    gap: 0;
+    padding: 0 10px;
+  }
+  .signed nav a {
+    font-size: 13px;
+  }
+  .signed .logo {
+    font-size: 19px;
+  }
+}
+@media (max-width: 720px) {
+  .tour .wrap {
+    grid-template-columns: 1fr;
+    gap: 25px;
+    padding: 30px 0;
+  }
+  .tour article {
+    display: grid;
+    grid-template-columns: 30px auto;
+    column-gap: 14px;
+  }
+  .tour h3 {
+    margin: 0 0 4px;
+  }
+  .tour p {
+    grid-column: 2;
+  }
+  .entrance .actions {
+    gap: 12px;
+  }
+  .entrance .actions span {
+    font-size: 12px;
+  }
+  .entrance .actions .btn {
+    padding: 0 14px;
+    gap: 6px;
+  }
+  .signed .end-session {
+    margin-left: auto;
+  }
+}

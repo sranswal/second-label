@@ -12,6 +12,7 @@ import { PrivacyLab } from './Evidence';
 import './evidence.css';
 import './style.css';
 import { Analysis } from './Insights';
+import { Access } from './Access';
 const nav = [
   'Overview',
   'Research studio',
@@ -32,7 +33,7 @@ const readRoute = () =>
         return '';
       }
     });
-function Logo() {
+export function Logo() {
   return (
     <a className="logo" href="#overview">
       <img src="/mark.svg" alt="" />
@@ -40,7 +41,7 @@ function Logo() {
     </a>
   );
 }
-function App() {
+function App({ exit }: { exit?: React.ReactNode }) {
   const [route, setRoute] = useState(readRoute);
   const asking = ['ask', 'builder'].includes(route[0]);
   const [menu, toggle] = useState(false);
@@ -69,7 +70,7 @@ function App() {
   return (
     <>
       <header>
-        <div className="wrap bar">
+        <div className={'wrap bar' + (exit ? ' signed' : '')}>
           <Logo />
           <nav className={menu ? 'shown' : ''}>
             {nav.map((n, i) => (
@@ -93,6 +94,7 @@ function App() {
             <Search />
             Ask Second Label
           </a>
+          {exit}
           <button
             className="mobile"
             aria-expanded={menu}
@@ -138,4 +140,6 @@ function App() {
     </>
   );
 }
-createRoot(document.getElementById('root')!).render(<App />);
+createRoot(document.getElementById('root')!).render(
+  <Access logo={<Logo />}>{(exit) => <App exit={exit} />}</Access>,
+);
