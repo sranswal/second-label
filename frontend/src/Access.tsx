@@ -29,18 +29,22 @@ export function Access({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const dialog = useRef<HTMLDialogElement>(null);
+  const revision = useRef(0);
 
   useEffect(() => {
     async function check() {
+      if (busy) return;
+      const current = ++revision.current;
       try {
         const r = await fetch('/session', { cache: 'no-store' });
         if (!r.ok) throw Error();
-        setMode((await r.json()).status);
+        const result = await r.json();
+        if (current === revision.current) setMode(result.status);
       } catch {
-        setError('Could not reach Second Label.');
+        if (current === revision.current) setError('Could not reach Second Label.');
       }
     }
-    check();
+    if (!mode) check();
     const refresh = () => {
       if (document.visibilityState === 'visible') check();
     };
@@ -51,9 +55,11 @@ export function Access({
       document.removeEventListener('visibilitychange', refresh);
       clearTimeout(timer);
     };
-  }, [mode]);
+  }, [mode, busy]);
 
   async function change(action: 'guest' | 'member' | 'end', form?: HTMLFormElement) {
+    // A slower status response must never undo a newer sign-in or sign-out.
+    revision.current++;
     setBusy(true);
     setError('');
     try {
